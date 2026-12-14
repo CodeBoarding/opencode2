@@ -17,7 +17,7 @@ export function withTimestampedFallback(info: Info) {
 
 /** Supplies a compact human label and collapses historical timestamped fallbacks. */
 export function displayLabel(info: Pick<Info, "title" | "parentID">) {
-  if (!info.title) return info.parentID ? "Child session" : "New session"
+  if (!info.title?.trim()) return info.parentID ? "Child session" : "New session"
   return info.title.match(pattern)?.[1] ?? info.title
 }
 
