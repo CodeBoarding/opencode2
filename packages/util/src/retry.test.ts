@@ -19,6 +19,21 @@ describe("client retry", () => {
     }
   })
 
+  test("does not retry an unknown host even when its message says Failed to fetch", async () => {
+    const error = Object.assign(new Error("Failed to fetch"), { code: "ENOTFOUND" })
+    const attempts: string[] = []
+    await expect(
+      retry(
+        async () => {
+          attempts.push(error.code)
+          throw error
+        },
+        { delay: 0 },
+      ),
+    ).rejects.toBe(error)
+    expect(attempts).toHaveLength(1)
+  })
+
   test("retries transient failures up to the configured attempt count", async () => {
     const failures: string[] = []
     const value = await retry(
