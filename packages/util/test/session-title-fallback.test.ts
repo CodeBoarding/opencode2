@@ -12,6 +12,13 @@ describe("SessionTitleFallback", () => {
     expect(SessionTitleFallback.withTimestampedFallback({ ...root, title: "" })).toBe("")
   })
 
+  test("uses compact labels for whitespace-only titles without changing stored titles", () => {
+    expect(SessionTitleFallback.displayLabel({ title: " \t" })).toBe("New session")
+    expect(SessionTitleFallback.displayLabel({ title: "  ", parentID: "ses_parent" })).toBe("Child session")
+    expect(SessionTitleFallback.displayLabel({ title: "  Draft  " })).toBe("  Draft  ")
+    expect(SessionTitleFallback.withTimestampedFallback({ ...root, title: "  " })).toBe("  ")
+  })
+
   test("supplies compact display labels", () => {
     expect(SessionTitleFallback.displayLabel(root)).toBe("New session")
     expect(SessionTitleFallback.displayLabel(child)).toBe("Child session")

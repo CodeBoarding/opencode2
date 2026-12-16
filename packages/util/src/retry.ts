@@ -22,6 +22,8 @@ const transientMessages = [
 function isTransientError(error: unknown, depth = 0): boolean {
   if (!error) return false
   const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : ""
+  if (code === "EAI_AGAIN") return true
+  if (code === "ENOTFOUND") return false
   // oxlint-disable-next-line no-base-to-string -- Error input is intentionally normalized for message matching.
   const message = `${String(error instanceof Error ? error.message : error)} ${code}`.toLowerCase()
   if (transientMessages.some((item) => message.includes(item))) return true

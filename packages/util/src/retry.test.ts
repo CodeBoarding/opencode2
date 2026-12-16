@@ -2,6 +2,38 @@ import { describe, expect, test } from "bun:test"
 import { retry } from "./retry.js"
 
 describe("client retry", () => {
+  test("retries temporary DNS failures but not unknown hosts", async () => {
+    for (const code of ["EAI_AGAIN", "ENOTFOUND"]) {
+      const attempts: string[] = []
+      const cause = Object.assign(new Error("getaddrinfo"), { code })
+      await expect(
+        retry(
+          async () => {
+            attempts.push(code)
+            throw new Error("Transport", { cause })
+          },
+          { attempts: 2, delay: 0 },
+        ),
+      ).rejects.toThrow("Transport")
+      expect(attempts).toHaveLength(code === "EAI_AGAIN" ? 2 : 1)
+    }
+  })
+
+  test("does not retry an unknown host even when its message says Failed to fetch", async () => {
+    const error = Object.assign(new Error("Failed to fetch"), { code: "ENOTFOUND" })
+    const attempts: string[] = []
+    await expect(
+      retry(
+        async () => {
+          attempts.push(error.code)
+          throw error
+        },
+        { delay: 0 },
+      ),
+    ).rejects.toBe(error)
+    expect(attempts).toHaveLength(1)
+  })
+
   test("retries transient failures up to the configured attempt count", async () => {
     const failures: string[] = []
     const value = await retry(
